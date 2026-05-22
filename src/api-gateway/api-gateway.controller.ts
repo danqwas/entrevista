@@ -7,18 +7,17 @@ import {
   Param,
   Delete,
 } from '@nestjs/common';
-
+import { TasksServiceService } from '../tasks-service/tasks-service.service';
 import { CreateTaskDto } from './dto/create-task.dto';
-import { UpdateTask } from './dto/update-api-gateway.dto';
-import { TasksServiceService } from 'src/tasks-service/tasks-service.service';
+import { UpdateTaskDto } from './dto/update-task.dto';
 
 @Controller('api-gateway')
 export class ApiGatewayController {
   constructor(private readonly tasksService: TasksServiceService) {}
 
   @Post('tasks')
-  createTask(@Body() CreateTaskDto: CreateTaskDto) {
-    return this.tasksService.create(CreateTaskDto);
+  createTask(@Body() createTaskDto: CreateTaskDto) {
+    return this.tasksService.create(createTaskDto);
   }
 
   @Get('tasks')
@@ -28,16 +27,16 @@ export class ApiGatewayController {
 
   @Get('tasks/:id')
   findOneTask(@Param('id') id: string) {
-    return this.tasksService.findOne(+id);
+    return this.tasksService.findOne(id);
   }
 
   @Patch('tasks/:id')
-  updateTask(@Param('id') id: string, @Body() UpdateTask: UpdateTask) {
-    return this.tasksService.update(+id, UpdateTask);
+  updateTask(@Param('id') id: string, @Body() updateTaskDto: UpdateTaskDto) {
+    return this.tasksService.update(id, updateTaskDto);
   }
 
   @Delete('tasks/:id')
   removeTask(@Param('id') id: string) {
-    return this.tasksService.remove(+id);
+    return this.tasksService.remove(id);
   }
 }

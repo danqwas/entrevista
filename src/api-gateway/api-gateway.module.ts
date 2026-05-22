@@ -1,30 +1,30 @@
 import { Module } from '@nestjs/common';
-import { ApiGatewayController } from './api-gateway.controller';
+import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { EnvVars } from './config/env.validaton';
-import { TasksServiceService } from 'src/tasks-service/tasks-service.service';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TasksServiceRepository } from 'src/tasks-service/repository/tasks-service.repository';
+
+import { ApiGatewayController } from './api-gateway.controller';
+import { TasksServiceService } from '../tasks-service/tasks-service.service';
+import { TasksServiceRepository } from '../tasks-service/repository/tasks-service.repository';
+
+import { EnvVars } from '../config/env.validaton';
+import { TaskSchema } from './entities/tasks.schema';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGO_URL'),
-      }),
-    }),
-    MongooseModule.forFeature([]),
+
+    MongooseModule.forRoot(EnvVars.MONGO_URL),
+
+    MongooseModule.forFeature([
+      {
+        name: 'Task',
+        schema: TaskSchema,
+      },
+    ]),
   ],
   controllers: [ApiGatewayController],
   providers: [TasksServiceService, TasksServiceRepository],
 })
-export class ApiGatewayModule {
-  constructor() {
-    console.log('API Gateway Module initialized');
-    console.log(`Connected to MongoDB at ${EnvVars.mongoUrl}`);
-  }
-}
+export class ApiGatewayModule {}

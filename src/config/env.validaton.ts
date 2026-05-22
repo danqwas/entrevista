@@ -9,5 +9,5 @@ if (!process.env.MONGO_URL || process.env.MONGO_URL.trim() === '') {
   process.exit(1);
 }
 export const EnvVars = {
-  mongoUrl: process.env.MONGO_URL,
+  MONGO_URL: process.env.MONGO_URL,
 };

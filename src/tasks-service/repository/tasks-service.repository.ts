@@ -1,20 +1,37 @@
-import { CreateTaskDto } from 'src/api-gateway/dto/create-task.dto';
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { ITasksServiceRepository } from './tasks-service-interface.repository';
+import { Task } from '../entities/tasks-service.schema';
+import { UpdateTaskDto } from '../dto/update-tasks-service.dto';
+import { CreateTaskDto } from '../dto/create-tasks-service.dto';
 
+@Injectable()
 export class TasksServiceRepository implements ITasksServiceRepository {
-  findAll(): Promise<any[]> {
-    throw new Error('Method not implemented.');
+  constructor(
+    @InjectModel(Task.name) private readonly taskModel: Model<Task>,
+  ) {}
+
+  async findAll(): Promise<Task[]> {
+    return await this.taskModel.find().exec();
   }
-  findOne(id: number): Promise<any> {
-    throw new Error('Method not implemented.');
+
+  async findOne(id: string): Promise<Task | null> {
+    return await this.taskModel.findById(id).exec();
   }
-  create(createTasksServiceDto: CreateTaskDto): Promise<any> {
-    throw new Error('Method not implemented.');
+
+  async create(createTaskDto: CreateTaskDto): Promise<Task> {
+    const newTask = new this.taskModel(createTaskDto);
+    return await newTask.save();
   }
-  update(id: number, updateTasksServiceDto: any): Promise<any> {
-    throw new Error('Method not implemented.');
+
+  async update(id: string, updateTaskDto: UpdateTaskDto): Promise<Task | null> {
+    return await this.taskModel
+      .findByIdAndUpdate(id, updateTaskDto, { returnDocument: 'after' })
+      .exec();
   }
-  remove(id: number): Promise<void> {
-    throw new Error('Method not implemented.');
+
+  async remove(id: string): Promise<Task | null> {
+    return await this.taskModel.findByIdAndDelete(id).exec();
   }
 }

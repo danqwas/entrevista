@@ -1,16 +1,7 @@
 import { IsNotEmpty, IsString } from 'class-validator';
+import { TaskStatus } from '../../common/status.enum';
+import { TaskPriority } from '../../common/priority.enum';
 
-const enum TaskStatus {
-  TODO = 'TODO',
-  IN_PROGRESS = 'IN_PROGRESS',
-  DONE = 'DONE',
-}
-
-const enum TaskPriority {
-  LOW = 'LOW',
-  MEDIUM = 'MEDIUM',
-  HIGH = 'HIGH',
-}
 export class CreateTaskDto {
   @IsNotEmpty()
   @IsString()
